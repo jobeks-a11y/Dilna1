@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" id="metaAppTitle" content="Dílna databáze" />
+  <title>Dílna databáze</title>
+  <link rel="apple-touch-icon" id="appTouchIcon" href="" />
+  <style>
+    :root { --bg:#171b22; --card:#262c35; --text:#f4f7fb; --muted:#abb4c1; --primary:#3977df; --primary-dark:#285db3; --danger:#f87171; --success:#4ade80; --warning:#f4b860; --border:#3b4451; --radius:16px; }
+    :root[data-theme="light"] { --bg:#eef1f5; --card:#ffffff; --text:#172033; --muted:#697386; --primary:#2457c5; --primary-dark:#1b43a2; --danger:#dc2626; --success:#168447; --warning:#c77813; --border:#dfe4ec; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif; background-color:var(--bg); background-image:radial-gradient(circle at 10% 8%,rgba(59,130,246,.12),transparent 28%),radial-gradient(circle at 92% 18%,rgba(56,189,248,.07),transparent 24%),linear-gradient(145deg,#252b34 0%,#1b2028 52%,#171b22 100%); background-attachment:fixed; background-size:cover; color:var(--text); padding-bottom:calc(80px + env(safe-area-inset-bottom)); }
+    #introSplash { position:fixed; inset:0; z-index:100; background:radial-gradient(circle at 50% 44%,rgba(75,143,220,.28),transparent 24%),radial-gradient(circle at 18% 18%,rgba(56,189,248,.10),transparent 22%),linear-gradient(145deg,#202937 0%,#151b24 58%,#10151c 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); color:#fff; overflow:hidden; transition:opacity 0.55s ease, visibility 0.55s ease; }
+    #introSplash::before { content:""; position:absolute; width:520px; height:520px; border:1px solid rgba(148,163,184,.06); border-radius:50%; box-shadow:0 0 0 70px rgba(148,163,184,.025),0 0 0 140px rgba(148,163,184,.018); }
+    #introSplash::after { content:""; position:absolute; left:0; right:0; bottom:-120px; height:260px; background:linear-gradient(180deg,transparent,rgba(96,165,250,.06)); transform:skewY(-4deg); }
+    #introSplash.fade-out { opacity:0; visibility:hidden; pointer-events:none; }
+    .intro-top { width:100%; max-width:760px; display:flex; justify-content:space-between; align-items:center; z-index:10; }
+    .intro-brand { font-size:20px; font-weight:800; letter-spacing:-0.3px; }
+    .intro-sub { font-size:12px; color:#aeb8c7; letter-spacing:.2px; }
+    .intro-content { position:relative; z-index:2; text-align:center; padding:24px; animation:introContentIn .8s cubic-bezier(.22,1,.36,1) both; }
+    .intro-logo { position:relative; width:86px; height:86px; margin:0 auto 22px; border-radius:24px; background:linear-gradient(145deg,#5c96d6,#183c65); display:flex; align-items:center; justify-content:center; border:1px solid rgba(191,219,254,.28); box-shadow:0 18px 38px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.24),0 0 0 8px rgba(96,165,250,.045); }
+    .intro-logo::after { content:""; position:absolute; inset:8px; border:1px solid rgba(255,255,255,.10); border-radius:17px; }
+    .intro-logo svg { position:relative; z-index:1; filter:drop-shadow(0 3px 5px rgba(0,0,0,.18)); }
+    .intro-title { position:relative; display:table; margin:0 auto 12px; padding-bottom:11px; font-family:"Avenir Next","Segoe UI Variable",ui-rounded,system-ui,sans-serif; font-size:27px; line-height:1.1; font-weight:750; letter-spacing:-.35px; }
+    .intro-title::after { content:""; position:absolute; width:58px; height:2px; left:50%; bottom:0; transform:translateX(-50%); border-radius:2px; background:linear-gradient(90deg,rgba(96,165,250,.2),#79b5ff,rgba(96,165,250,.2)); box-shadow:0 0 12px rgba(96,165,250,.3); }
+    .intro-description { font-family:"Avenir Next","Segoe UI Variable",ui-rounded,system-ui,sans-serif; font-size:13px; font-weight:450; color:#bbc5d3; letter-spacing:.35px; }
+    .intro-caption { display:inline-block; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+    @keyframes introContentIn { 0%{opacity:0;transform:translateY(12px) scale(.96)} 100%{opacity:1;transform:translateY(0) scale(1)} }
+    .btn-skip { background:rgba(255,255,255,0.12); color:#e5e7eb; border:1px solid rgba(255,255,255,0.16); padding:6px 12px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; }
+    .garage-stage { position:relative; width:100%; max-width:540px; height:360px; display:flex; align-items:center; justify-content:center; perspective:900px; }
+    .garage-perspective-lines { position:absolute; inset:0; background:linear-gradient(180deg, transparent 48%, rgba(255,255,255,0.04) 49%, transparent 50%), radial-gradient(ellipse at 50% 82%, rgba(0,0,0,0.85) 0%, transparent 65%); pointer-events:none; }
+    .camera-rig { width:100%; max-width:440px; transform-origin:50% 56%; transition:transform 1.15s cubic-bezier(0.22,1,0.36,1); }
+    .camera-rig.zoom-engine { transform:scale(3.5) translateY(-3%); }
+    .car-approach { width:100%; transform-origin:50% 85%; animation:driveTowardViewer 1.9s cubic-bezier(0.16,1,0.3,1) forwards; }
+    @keyframes driveTowardViewer { 0%{transform:translateY(-75px) scale(0.24);opacity:0.2} 78%{transform:translateY(4px) scale(1.03);opacity:1} 90%{transform:translateY(-2px) scale(0.992)} 100%{transform:translateY(0) scale(1);opacity:1} }
+    .headlight-flare { opacity:0.4; animation:beamPulse 1.9s ease-out forwards; }
+    @keyframes beamPulse { 0%{opacity:0.2} 75%{opacity:1} 100%{opacity:0.72} }
+    #frontHood { transform-box:fill-box; transform-origin:50% 8%; transition:transform 0.85s cubic-bezier(0.22,1,0.36,1), filter 0.85s ease; cursor:pointer; }
+    .hood-open #frontHood { transform:scaleY(0.24) translateY(-14px); filter:brightness(0.75); }
+    .hood-hotspot { position:absolute; left:50%; top:52%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:6px; opacity:0; pointer-events:none; transition:opacity 0.4s ease; cursor:pointer; z-index:8; }
+    .hood-hotspot.visible { opacity:1; pointer-events:auto; }
+    .pulse-ring { width:46px; height:46px; border-radius:50%; background:rgba(56,189,248,0.26); border:2px solid #38bdf8; display:flex; align-items:center; justify-content:center; animation:pulseBeacon 1.6s infinite; }
+    .pulse-dot { width:16px; height:16px; border-radius:50%; background:#38bdf8; box-shadow:0 0 14px #38bdf8; }
+    @keyframes pulseBeacon { 0%{transform:scale(0.92);box-shadow:0 0 0 0 rgba(56,189,248,0.7)} 70%{transform:scale(1.08);box-shadow:0 0 0 18px rgba(56,189,248,0)} 100%{transform:scale(0.92);box-shadow:0 0 0 0 rgba(56,189,248,0)} }
+    .hotspot-label { background:rgba(15,23,42,0.9); border:1px solid rgba(56,189,248,0.55); color:#f8fafc; font-size:13px; font-weight:700; padding:6px 12px; border-radius:999px; white-space:nowrap; box-shadow:0 6px 16px rgba(0,0,0,0.45); }
+    .intro-footer { text-align:center; z-index:10; min-height:40px; }
+    .intro-hint { font-size:14px; color:#cbd5e1; font-weight:500; }
+    header { position:sticky; top:0; z-index:20; background:rgba(23,27,34,.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); padding:calc(12px + env(safe-area-inset-top)) 16px 10px; border-bottom:1px solid rgba(59,68,81,.88); box-shadow:0 4px 18px rgba(0,0,0,.16); }
+    .header-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    h1 { font-size:21px; margin:0; font-weight:800; letter-spacing:-.45px; }
+    .header-brand { position:relative; display:flex; align-items:center; gap:9px; min-height:34px; }
+    .header-brand::after { content:""; position:absolute; left:43px; right:-24px; bottom:-4px; height:1px; background:linear-gradient(90deg,rgba(96,165,250,.42),rgba(96,165,250,0)); }
+    .header-mark { position:relative; width:32px; height:32px; flex:0 0 32px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#67a6f5; background:linear-gradient(145deg,rgba(96,165,250,.18),rgba(96,165,250,.05)); border:1px solid rgba(96,165,250,.22); box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 5px 12px rgba(0,0,0,.10); }
+    .header-mark svg { width:18px; height:18px; opacity:.95; }
+    :root[data-theme="light"] .header-mark { color:#3977df; background:linear-gradient(145deg,#edf5ff,#dbeaff); border-color:#cbdcf3; box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 12px rgba(23,32,51,.07); }
+    h2 { font-size:18px; margin:0 0 10px; }
+    .container { padding:14px 16px; max-width:760px; margin:0 auto; }
+    button { font-family:inherit; font-size:15px; font-weight:650; border:none; border-radius:10px; padding:10px 14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:transform .12s ease, box-shadow .12s ease, background .12s ease; }
+    button:active { transform:translateY(1px) scale(.985); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:3px solid rgba(36,87,197,.18); outline-offset:2px; }
+    .btn-primary { background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; box-shadow:0 5px 14px rgba(36,87,197,.20); }
+    .btn-secondary { background:#343b46; color:#edf2f7; border:1px solid #454f5e; }
+    .btn-danger { background:#ffe5e5; color:var(--danger); }
+    .btn-sm { padding:6px 10px; font-size:13px; border-radius:8px; }
+    .btn-block { width:100%; }
+    input, textarea, select { width:100%; font-family:inherit; font-size:16px; padding:11px 12px; border:1px solid var(--border); border-radius:11px; background:#303742; color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+    textarea { min-height:74px; resize:vertical; }
+    label { display:block; font-size:11px; font-weight:700; color:var(--muted); margin:10px 0 4px; text-transform:uppercase; letter-spacing:0.3px; }
+    .search-box { margin-top:10px; }
+    .search-box input { background:#2d3440; border:1px solid #3b4451; color:#f4f7fb; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:12px; box-shadow:0 6px 18px rgba(23,32,51,.055); }
+    .car-card { cursor:pointer; transition:transform 0.1s; }
+    .car-card:active { transform:scale(0.99); }
+    .spz { display:inline-block; background:#fff; border:2px solid #1c1c1e; border-left:8px solid #003399; border-radius:6px; padding:2px 8px; color:#111827; font-weight:800; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:15px; letter-spacing:1px; }
+    .row-between { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .badge { display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:26px; padding:3px 9px; border-radius:8px; font-size:12px; font-weight:700; line-height:1; }
+    .badge-done { background:#e4f8ea; color:#1f8b3d; }
+    .badge-open { background:#fff3e0; color:#c76a00; }
+    .grid-2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+    .grid-2 > div { min-width:0; }
+    input[type="date"], input[type="month"] { width:100%; max-width:100%; min-width:0; display:block; -webkit-appearance:none; appearance:none; }
+    .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+    .finance-card { background:linear-gradient(135deg,#17233a 0%,#263859 100%); color:#fff; border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); padding:16px; margin-bottom:14px; box-shadow:0 10px 24px rgba(23,35,58,.14); }
+    .finance-card .f-label { font-size:11px; color:#aeaeb2; text-transform:uppercase; }
+    .finance-card .f-val { font-size:17px; font-weight:700; margin-top:2px; }
+    .finance-card .f-profit { color:#32d74b; }
+    .profit-box { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px; margin-top:10px; font-size:13px; }
+    .profit-box.loss { background:#fef2f2; border-color:#fecaca; }
+    .profit-val { font-weight:700; color:#15803d; }
+    .profit-box.loss .profit-val { color:#dc2626; }
+    .item-card { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:8px; }
+    .item-top { display:grid; grid-template-columns:1fr 78px 32px; gap:6px; margin-bottom:6px; }
+    .item-bottom { display:grid; grid-template-columns:58px 1fr 1fr; gap:6px; align-items:center; }
+    .item-card input, .item-card select { padding:7px 8px; font-size:14px; }
+    .mini-label { font-size:10px; color:var(--muted); display:block; margin-bottom:2px; }
+    .photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+    .photo-item { position:relative; aspect-ratio:1/1; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:#e5e5ea; }
+    .photo-item img { width:100%; height:100%; object-fit:cover; display:block; cursor:pointer; }
+    .photo-del { position:absolute; top:4px; right:4px; background:rgba(0,0,0,0.68); color:#fff; border-radius:999px; width:24px; height:24px; padding:0; font-size:12px; }
+    .lightbox { position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; }
+    .lightbox img { max-width:100%; max-height:82vh; border-radius:10px; }
+    .bottom-bar { position:fixed; bottom:0; left:0; right:0; background:rgba(23,27,34,.94); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--border); padding:8px 16px calc(8px + env(safe-area-inset-bottom)); display:flex; justify-content:space-between; align-items:center; gap:8px; z-index:20; box-shadow:0 -4px 18px rgba(0,0,0,.18); }
+    .offline-dot { font-size:11px; font-weight:600; color:var(--muted); }
+    .empty { text-align:center; padding:40px 16px; color:var(--muted); }
+    .note-box { background:#fff9e6; border-left:3px solid var(--warning); padding:8px 10px; border-radius:6px; color:#111827; font-size:13px; margin-top:8px; }
+    .stk-alert { margin-bottom:12px; border:1px solid #f2c66d; border-left-width:4px; border-radius:12px; padding:12px 14px; background:#fff8e7; color:#6b4b10; box-shadow:0 4px 14px rgba(120,82,16,.08); }
+    .stk-alert.overdue { border-color:#ef9a9a; background:#fff0f0; color:#8f3030; }
+    .stk-alert-list { display:flex; flex-direction:column; gap:7px; margin-top:9px; }
+    .stk-alert-item { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:42px; padding:8px 10px; border:1px solid rgba(120,82,16,.12); border-radius:9px; background:rgba(255,255,255,.72); color:inherit; text-align:left; }
+    .stk-ack-button { width:100%; margin-top:10px; background:rgba(255,255,255,.82); color:#6b4b10; border:1px solid rgba(120,82,16,.18); }
+    :root[data-theme="light"] .stk-alert.overdue { background:#fff0f0; }
+    :root[data-theme="night"] .stk-alert { background:#3a3528; color:#f7d58a; border-color:#74613e; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+    :root[data-theme="night"] .stk-alert.overdue { background:#422e31; color:#ffc2c2; border-color:#805358; }
+    :root[data-theme="night"] .stk-alert-item { background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.08); }
+    :root[data-theme="night"] .stk-ack-button { background:#4a473b; color:#f7d58a; border-color:#76684b; }
+    :root[data-theme="night"] .item-card { background:#343b46; border-color:#4a5565; color:#f4f7fb; }
+    :root[data-theme="night"] .it-auto-label { background:#454d5a !important; color:#f4f7fb !important; }
+    :root[data-theme="night"] .profit-box { background:#20352d; border-color:#365b4a; color:#d9eee4; }
+    :root[data-theme="night"] .profit-box.loss { background:#402e31; border-color:#664447; color:#fee2e2; }
+    :root[data-theme="night"] .profit-val { color:#86efac; }
+    :root[data-theme="night"] .profit-box.loss .profit-val { color:#fca5a5; }
+    .menu-grid { display:grid; grid-template-columns:1fr; gap:10px; }
+    .menu-btn { background:linear-gradient(145deg,#343b45,#2a3039); border:1px solid #434d5a; border-radius:var(--radius); padding:15px 16px; display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:space-between; width:100%; min-height:78px; text-align:left; box-shadow:0 5px 15px rgba(0,0,0,.14); cursor:pointer; }
+    .menu-btn:hover { border-color:#596477; background:linear-gradient(145deg,#3a424e,#303742); box-shadow:0 8px 20px rgba(0,0,0,.20); transform:translateY(-1px); }
+    .menu-btn:active { transform:scale(.99); }
+    .menu-left { display:flex; flex:1 1 auto; min-width:0; align-items:center; gap:14px; }
+    .menu-icon { width:48px; height:48px; border-radius:15px; display:flex; align-items:center; justify-content:center; flex:0 0 48px; border:1px solid rgba(255,255,255,.78); box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 7px 16px rgba(23,32,51,.10); }
+    .menu-icon svg { width:25px; height:25px; display:block; filter:drop-shadow(0 1px 1px rgba(255,255,255,.7)); }
+    .menu-title { font-size:16px; font-weight:750; color:var(--text); display:block; line-height:1.25; letter-spacing:-.15px; }
+    .menu-desc { font-size:12px; color:var(--muted); font-weight:450; margin-top:3px; display:block; line-height:1.3; }
+    .month-row { background:var(--card); border-radius:12px; padding:12px 14px; margin-bottom:8px; border:1px solid var(--border); }
+    .hidden { display:none !important; }
+    :root[data-theme="light"] body { background-image:none; }
+    :root[data-theme="light"] header { background:linear-gradient(135deg,rgba(23,35,58,.98),rgba(38,56,89,.98)); border-bottom-color:rgba(255,255,255,.10); box-shadow:0 4px 18px rgba(23,35,58,.16); }
+    :root[data-theme="light"] header h1 { color:#f4f7fb; }
+    :root[data-theme="light"] header .header-brand::after { background:linear-gradient(90deg,rgba(126,177,255,.48),rgba(126,177,255,0)); }
+    :root[data-theme="light"] .header-mark { color:#9ac3ff; background:linear-gradient(145deg,rgba(96,165,250,.22),rgba(96,165,250,.08)); border-color:rgba(147,197,253,.28); }
+    :root[data-theme="light"] .btn-secondary { background:#f2f4f7; color:#263247; border-color:#e4e8ef; }
+    :root[data-theme="light"] input,
+    :root[data-theme="light"] textarea,
+    :root[data-theme="light"] select,
+    :root[data-theme="light"] .search-box input { background:#fff; color:#172033; border-color:#dfe4ec; }
+    :root[data-theme="light"] .bottom-bar { background:rgba(248,250,252,.94); border-top-color:#dfe4ec; box-shadow:0 -4px 18px rgba(23,32,51,.04); }
+    :root[data-theme="light"] .menu-btn { background:linear-gradient(145deg,#edf0f3,#dfe4e8); border-color:#d2d8de; box-shadow:0 5px 15px rgba(23,32,51,.045); }
+    :root[data-theme="light"] .menu-btn:hover { border-color:#c5ccd3; background:linear-gradient(145deg,#f0f2f4,#d8dee3); box-shadow:0 8px 20px rgba(23,32,51,.075); }
+    @media (min-width:700px) {
+      .container { padding:18px 20px; }
+      header { padding-left:20px; padding-right:20px; }
+      .menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+      .menu-btn { min-height:86px; }
+      .menu-btn:last-child { grid-column:1/-1; }
+      .bottom-bar { padding-left:20px; padding-right:20px; }
+    }
+    @media (max-width:420px) {
+      .container { padding:12px 10px; }
+      header { padding-left:10px; padding-right:10px; }
+      h1 { font-size:19px; }
+      .btn-sm { padding:6px 8px; }
+      .menu-btn { padding:13px 12px; }
+      .menu-icon { width:40px; height:40px; flex-basis:40px; }
+      .grid-3 { grid-template-columns:1fr; }
+    }
+    body.phone-preview { max-width:390px; margin:0 auto; box-shadow:0 0 28px rgba(15,23,42,.22); position:relative; }
+    body.phone-preview header { width:calc(100% - 20px); margin-left:auto; margin-right:auto; }
+    body.phone-preview .container { padding:12px 10px; }
+    body.phone-preview .menu-grid { grid-template-columns:minmax(0,1fr); gap:10px; }
+    body.phone-preview .menu-btn:last-child { grid-column:auto; min-height:78px; }
+    body.phone-preview .bottom-bar { max-width:390px; left:50%; right:auto; transform:translateX(-50%); }
+  </style>
+</head>
+<body>
+      <div id="introSplash">
+    <div class="intro-content">
+      <div class="intro-logo">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(1.2 -1.4)">
+            <path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8l-5.1 5.1a2.1 2.1 0 0 0 3 3l5.1-5.1a4.5 4.5 0 0 0 5.8-5.8l-3.1 3.1-3-3 3.1-3.1z" fill="rgba(255,255,255,.12)"/>
+          </g>
+        </svg>
+      </div>
+      <div class="intro-caption">
+        <div class="intro-title" id="introBrandTitle">Dílna databáze</div>
+        <div class="intro-description">Evidence vozidel, oprav a financí</div>
+      </div>
+    </div>
+  </div>
+
+
+  <header>
+    <div class="header-top">
+      <div class="header-brand" style="align-items:center; gap:8px;">
+        <button id="btnBack" class="btn-secondary btn-sm hidden" onclick="goBack()">← Zpět</button>
+        <span id="headerMark" class="header-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </span>
+        <h1 id="pageTitle">Dílna databáze</h1>
+      </div>
+      <button id="btnHeaderAction" class="btn-primary btn-sm" onclick="openCarModal()">+ Vozidlo</button>
+    </div>
+    <div id="searchWrap" class="search-box">
+      <input type="search" id="searchInput" placeholder="Hledat SPZ, VIN, značku, motor, majitele..." oninput="renderCarList()" />
+    </div>
+  </header>
+  <main class="container">
+        <section id="viewHome">
+      <div id="financeDashboard" class="finance-card"></div>
+          <div id="stkAlertWrap"></div>
+      <div class="menu-grid">
+        <button class="menu-btn" onclick="openNewOrderPicker()">
+          <div class="menu-left">
+            <div class="menu-icon" style="background:linear-gradient(145deg,#edf7ff,#cfe7ff); color:#2676c9;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" fill="#fff" fill-opacity=".72"/><path d="M12 7.5v9M7.5 12h9"/></svg></div>
+            <div><span class="menu-title">Nová zakázka</span><span class="menu-desc">Zapsat opravu k vozidlu</span></div>
+          </div>
+          <span class="muted">›</span>
+        </button>
+
+        <button class="menu-btn" onclick="openOrdersList('open')">
+          <div class="menu-left">
+            <div class="menu-icon" style="background:linear-gradient(145deg,#fff7df,#f8dda3); color:#bd7616;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 6.2a4.2 4.2 0 0 0-5.4 5.4L4 17l3 3 5.4-5.4a4.2 4.2 0 0 0 5.4-5.4l-3 3-3-3z" fill="#fff" fill-opacity=".62"/></svg></div>
+            <div><span class="menu-title">Otevřené zakázky</span><span class="menu-desc">Rozpracované opravy v dílně</span></div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="badgeOpenCount" class="badge badge-open">0</span>
+            <span class="muted">›</span>
+          </div>
+        </button>
+        <button class="menu-btn" onclick="openOrdersList('unpaid')">
+          <div class="menu-left">
+            <div class="menu-icon" style="background:linear-gradient(145deg,#fff0f0,#ffcfcf); color:#c94f55;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5" fill="#fff" fill-opacity=".68"/><path d="M12 9v4l3 2M9 3h6"/></svg></div>
+            <div><span class="menu-title">Nezaplacené zakázky</span><span class="menu-desc">Hotové opravy čekající na úhradu</span></div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="badgeUnpaidCount" class="badge" style="background:#fee2e2; color:#dc2626;">0</span>
+            <span class="muted">›</span>
+          </div>
+        </button>
+
+        <button class="menu-btn" onclick="openOrdersList('done')">
+          <div class="menu-left">
+            <div class="menu-icon" style="background:linear-gradient(145deg,#edfbf2,#cdebd8); color:#25894e;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" fill="#fff" fill-opacity=".72"/><path d="M7.5 12.2l3 3 6-6.5"/></svg></div>
+            <div><span class="menu-title">Uzavřené zakázky</span><span class="menu-desc">Dokončené a předané opravy</span></div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="badgeDoneCount" class="badge badge-done">0</span>
+            <span class="muted">›</span>
+          </div>
+        </button>
+
+        <button class="menu-btn" onclick="openCarsView()">
+          <div class="menu-left">
+            <div class="menu-icon" style="background:linear-gradient(145deg,#f3efff,#dcd3ff); color:#6852ae;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l1.5-5.2h13L20 16v3H4z" fill="#fff" fill-opacity=".58"/><path d="M7.5 10.8l1.7-3.3h5.6l1.7 3.3M7 19v1M17 19v1"/><circle cx="8" cy="16" r="1" fill="currentColor"/><circle cx="16" cy="16" r="1" fill="currentColor"/></svg></div>
+            <div><span class="menu-title">Seznam vozidel</span><span class="menu-desc">Katalog aut a servisní historie</span></div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="badgeCarsCount" class="muted">0</span>
+            <span class="muted">›</span>
+          </div>
+        </button>
+        <button class="menu-btn" onclick="openExtraIncomeView()">
+          <div class="menu-left">
+            <div class="menu-icon" style="background:linear-gradient(145deg,#edfaf3,#cbe9d7); color:#20864d;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3" fill="#fff" fill-opacity=".64"/><circle cx="12" cy="12.5" r="3.2"/><path d="M6 9.5h2M16 15.5h2"/></svg></div>
+            <div><span class="menu-title">Prodej dílů / ostatní příjem</span><span class="menu-desc">Samostatný prodej a mimořádné příjmy</span></div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="badgeExtraCount" class="badge badge-done">0</span>
+            <span class="muted">›</span>
+          </div>
+        </button>
+        <button class="menu-btn" onclick="openMonthlyOverview()">
+          <div class="menu-left">
+            <div class="menu-icon" style="background:linear-gradient(145deg,#eef4fa,#d6e3ef); color:#4d6685;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="13" width="3" height="6" rx="1" fill="#fff" fill-opacity=".8"/><rect x="10.5" y="8" width="3" height="11" rx="1" fill="#fff" fill-opacity=".8"/><rect x="17" y="4" width="3" height="15" rx="1" fill="#fff" fill-opacity=".8"/><path d="M3 21h18"/></svg></div>
+            <div><span class="menu-title">Přehled</span><span class="menu-desc">Měsíční přehled tržeb, nákladů a zisku</span></div>
+          </div>
+          <span class="muted">›</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="viewList" class="hidden">
+      <div id="statsBar" class="muted" style="margin-bottom:10px;"></div>
+      <div id="carList"></div>
+    </section>
+
+        <section id="viewOrders" class="hidden">
+      <div id="ordersSearchWrap" class="hidden" style="margin-bottom:10px;">
+        <input type="search" id="ordersSearchInput" placeholder="Hledat podle SPZ, auta nebo závady..." oninput="renderFilteredOrders()" style="background:#e8eaef; border:1px solid var(--border);" />
+      </div>
+      <div id="ordersListWrap"></div>
+    </section>
+
+
+    <section id="viewNewOrderPicker" class="hidden">
+      <div class="card">
+        <h2>Vyberte vozidlo pro zakázku</h2>
+        <div class="muted" style="margin-bottom:10px;">Vyberte auto ze seznamu níže, nebo založte nové.</div>
+        <button class="btn-primary btn-block" style="margin-bottom:12px;" onclick="openCarModal(null, true)">+ Založit nové vozidlo a zakázku</button>
+        <input type="search" id="pickerSearch" placeholder="Hledat SPZ, značku, majitele..." oninput="renderOrderPickerList()" style="margin-bottom:10px; background:#e5e5ea; border:none;" />
+        <div id="pickerCarList"></div>
+      </div>
+    </section>
+    <section id="viewExtraIncome" class="hidden">
+      <div class="card">
+        <h2>Nový příjem / prodej dílů</h2>
+        <label>Název položky *</label>
+        <input id="exName" placeholder="Např. Prodej sady zimních kol, diagnostika..." />
+        <div class="grid-2">
+          <div>
+            <label>Částka (Kč) *</label>
+            <input id="exAmount" type="number" placeholder="0" />
+          </div>
+          <div>
+            <label>Datum *</label>
+            <input id="exDate" type="date" />
+          </div>
+        </div>
+        <button class="btn-primary btn-block" style="margin-top:14px;" onclick="addExtraIncome()">+ Přidat příjem</button>
+      </div>
+      <div id="extraIncomeStats" class="muted" style="margin-bottom:10px;"></div>
+      <div id="extraIncomeList"></div>
+    </section>
+    <section id="viewMonthly" class="hidden">
+      <div id="monthlySummaryCard" class="finance-card"></div>
+      <div id="monthlyRowsWrap"></div>
+    </section>
+
+
+    <section id="viewDetail" class="hidden">
+      <div id="carDetailCard" class="card"></div>
+      <div class="row-between" style="margin: 16px 0 10px;">
+        <h2 style="margin:0;">Historie oprav</h2>
+        <button class="btn-primary btn-sm" onclick="openRepairModal()">+ Nová oprava</button>
+      </div>
+      <div id="repairList"></div>
+    </section>
+
+    <section id="viewCarForm" class="hidden">
+      <div class="card">
+        <h2 id="carFormTitle">Nové vozidlo</h2>
+        <input type="hidden" id="editCarId" />
+        <div class="grid-2">
+          <div><label>SPZ *</label><input id="fSpz" placeholder="např. 4E5 1234" style="text-transform:uppercase;" /></div>
+          <div><label>Rok výroby</label><input id="fYear" type="number" placeholder="2018" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Značka *</label><input id="fBrand" placeholder="Škoda" /></div>
+          <div><label>Model *</label><input id="fModel" placeholder="Superb III Combi" /></div>
+        </div>
+  <div class="grid-2">
+          <div><label>Motor / Kód motoru</label><input id="fEngine" placeholder="2.0 TDI CRLB" /></div>
+          <div>
+            <label>Palivo</label>
+            <select id="fFuel">
+              <option value="Nafta">Nafta</option>
+              <option value="Benzín">Benzín</option>
+              <option value="Benzín/LPG">Benzín/LPG</option>
+            </select>
+          </div>
+        </div>
+         <div>
+          <label style="display:block;">VIN</label>
+          <input id="fVin" maxlength="17" placeholder="TMBJJ7NP..." style="width:100%; text-transform:uppercase;" />
+        </div>
+        <div>
+          <label style="display:block;">Platnost STK (vč. dne)</label>
+          <input id="fStk" type="date" style="width:100%;" />
+        </div>
+        <div class="grid-2">
+          <div><label>Majitel</label><input id="fOwner" placeholder="Jan Novák" /></div>
+          <div><label>Telefon</label><input id="fPhone" type="tel" placeholder="+420 777 123 456" /></div>
+        </div>
+        <label>Poznámka k vozidlu</label><textarea id="fCarNote" placeholder="Např. olej 5W-30, rozměr pneu..."></textarea>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button class="btn-secondary btn-block" onclick="cancelCarForm()">Zrušit</button>
+          <button class="btn-primary btn-block" onclick="saveCar()">Uložit vozidlo</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewRepairForm" class="hidden">
+      <div class="card">
+        <h2 id="repairFormTitle">Nová oprava</h2>
+        <input type="hidden" id="editRepairId" />
+        <div class="grid-2">
+          <div><label>Datum *</label><input id="rDate" type="date" /></div>
+          <div><label>Stav tachometru (km) *</label><input id="rKm" type="number" placeholder="185400" /></div>
+        </div>
+        <label>Stav zakázky</label>
+                <select id="rStatus">
+          <option value="done">Hotovo / Zaplaceno</option>
+          <option value="unpaid">Hotovo / Nezaplaceno</option>
+          <option value="open">Rozpracováno / Čeká na díly</option>
+        </select>
+
+        <label>Popis závady / požadavek *</label><textarea id="rIssue" placeholder="Např. výměna rozvodů a oleje..."></textarea>
+        <label>Provedená práce</label><textarea id="rWork" placeholder="Detailní popis opravy..."></textarea>
+        <label>Díly a práce (nákup vs. účtovaná cena)</label>
+        <div id="repairItemsWrap"></div>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button type="button" class="btn-secondary btn-sm" onclick="addItemRow('', 'part', 1, '', '')">+ Přidat díl</button>
+                    <button type="button" class="btn-secondary btn-sm" onclick="addItemRow('', 'work', 1, 0, '')">+ Přidat práci</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="addItemRow('', 'overhead', 1, 0, '')">+ Přidat režii</button>
+        </div>
+        <div id="rCalcPreview" class="profit-box" style="margin-top:14px;">
+          <div class="row-between"><span>Účtováno celkem (tržba):</span><strong style="font-size:16px;"><span id="prevRevenue">0</span> Kč</strong></div>
+          <div class="row-between" style="margin-top:4px;"><span class="muted">Nákupní náklady:</span><span><span id="prevCost">0</span> Kč</span></div>
+          <div class="row-between" style="margin-top:6px; padding-top:6px; border-top:1px dashed #86efac;"><span><strong>Čistý zisk ze zakázky:</strong></span><span class="profit-val" style="font-size:16px;"><span id="prevProfit">0</span> Kč (<span id="prevMargin">0</span> %)</span></div>
+          <div class="muted" style="font-size:12px; margin-top:4px;">Zisk z dílů: <b id="prevPartProfit">0 Kč</b> • Práce: <b id="prevWorkProfit">0 Kč</b> • Režie: <b id="prevOverheadProfit">0 Kč</b></div>
+        </div>
+        <label>Fotodokumentace (max. 6 fotek)</label>
+        <input type="file" id="rPhotoInput" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event)" />
+        <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('rPhotoInput').click()">📷 Vyfotit / vybrat fotky</button>
+        <div id="rPhotoPreview" class="photo-grid"></div>
+        <label>Poznámka na příště (doporučení)</label><textarea id="rNextNote" placeholder="Např. příště zkontrolovat zadní brzdy..."></textarea>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button class="btn-secondary btn-block" onclick="goBack(currentCarId)">Zrušit</button>
+          <button class="btn-primary btn-block" onclick="saveRepair()">Uložit opravu</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewSettings" class="hidden">
+      <div class="card">
+        <h2>Nastavení aplikace</h2>
+        <label>Název aplikace</label><input id="sAppName" placeholder="Dílna databáze" />
+        <div class="muted" style="font-size:12px; margin-top:6px;">Zobrazí se v horní liště aplikace, na úvodní obrazovce i v názvu stažených záloh.</div>
+        <label>Měsíční náklady na provoz dílny (Kč)</label>
+        <input id="sWorkshopCost" type="number" placeholder="0" />
+        <div class="muted" style="font-size:12px; margin-top:6px;">Fixní měsíční režie (nájem, elektřina, topení). Odečte se od měsíčního zisku.</div>
+        <label>Vzhled aplikace</label>
+        <select id="sTheme">
+          <option value="light">Denní režim</option>
+          <option value="night">Noční režim</option>
+        </select>
+        <div class="muted" style="font-size:12px; margin-top:6px;">Zvolte světlé nebo tmavé barevné provedení aplikace.</div>
+<div style="display:flex; gap:10px; margin-top:16px;">
+          <button class="btn-secondary btn-block" onclick="goHome()">Zrušit</button>
+          <button class="btn-primary btn-block" onclick="saveSettings()">Uložit nastavení</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Záloha a přenos dat</h2>
+        <div class="muted" style="margin-bottom:12px;">Všechna data jsou uložena přímo ve vašem zařízení. Pravidelně si ukládejte zálohu do Souborů nebo na iCloud Drive.</div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-secondary btn-block" onclick="exportBackup()">⬇ Exportovat zálohu</button>
+          <button class="btn-secondary btn-block" onclick="document.getElementById('importFile').click()">⬆ Obnovit ze zálohy</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="photoLightbox" class="lightbox hidden" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Fotka opravy" />
+    <button class="btn-secondary" style="margin-top:14px;" onclick="closeLightbox()">Zavřít</button>
+  </div>
+
+  <nav class="bottom-bar">
+    <span id="offlineStatus" class="offline-dot">● Připraveno</span>
+    <div style="display:flex; gap:6px;">
+      <button class="btn-secondary btn-sm" onclick="exportBackup()">⬇ Záloha</button>
+      <button class="btn-secondary btn-sm" onclick="openSettings()">⚙ Nastavení</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
+  </nav>
+<script>
+  const STORAGE_KEY = 'dilna_databaze_v1';
+  const LEGACY_KEY = 'moje_dilna_db_v1';
+  const DEFAULT_APP_NAME = 'Dílna databáze';
+
+  let db = loadDB();
+  let currentCarId = null;
+  let tempPhotos = new Array();
+  let afterCarSaveCreateOrder = false;
+
+  function initIntroAnimation() {
+    setTimeout(() => { finishIntro(false); }, 2000);
+  }
+
+  function finishIntro(immediate) {
+    const splash = document.getElementById('introSplash');
+    if (!splash || splash.style.display === 'none') return;
+    if (immediate) {
+      splash.style.display = 'none';
+    } else {
+      splash.classList.add('fade-out');
+      setTimeout(() => { splash.style.display = 'none'; }, 550);
+    }
+  }
+     function loadDB() {
+    try {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (raw === null) {
+        raw = localStorage.getItem(LEGACY_KEY);
+        if (raw !== null) {
+          localStorage.setItem(STORAGE_KEY, raw);
+          localStorage.removeItem(LEGACY_KEY);
+        }
+      }
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          appName: parsed.appName || DEFAULT_APP_NAME,
+          workshopCost: Number(parsed.workshopCost || 0),
+          theme: parsed.theme === 'light' ? 'light' : 'night',
+          stkAcknowledged: parsed.stkAcknowledged && typeof parsed.stkAcknowledged === 'object' ? parsed.stkAcknowledged : {},
+          cars: Array.isArray(parsed.cars) ? parsed.cars : new Array(),
+          extraIncomes: Array.isArray(parsed.extraIncomes) ? parsed.extraIncomes : new Array()
+        };
+      }
+    } catch (e) { console.error(e); }
+    return { appName: DEFAULT_APP_NAME, workshopCost: 0, theme: 'night', stkAcknowledged: {}, cars: new Array(), extraIncomes: new Array() };
+  }
+  function saveDB() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      localStorage.removeItem(LEGACY_KEY);
+    } catch (e) {
+      alert('Úložiště v prohlížeči je plné. Exportujte zálohu a promažte starší fotky.');
+    }
+  }
+
+
+  function applyAppName() {
+    const name = (db.appName || DEFAULT_APP_NAME).trim() || DEFAULT_APP_NAME;
+    document.title = name;
+    const metaTitle = document.getElementById('metaAppTitle');
+    if (metaTitle) metaTitle.setAttribute('content', name);
+    const introBrand = document.getElementById('introBrandTitle');
+    if (introBrand) introBrand.textContent = name;
+    const homeEl = document.getElementById('viewHome');
+    if (homeEl && !homeEl.classList.contains('hidden')) {
+      document.getElementById('pageTitle').textContent = name;
+    }
+  }
+
+  function applyTheme() {
+    const theme = db.theme === 'light' ? 'light' : 'night';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'night' ? '#171b22' : '#eef1f5');
+    if (typeof applyPartsPattern === 'function') applyPartsPattern();
+  }
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function formatMoney(n) { return Math.round(Number(n || 0)).toLocaleString('cs-CZ'); }
+
+  function formatDate(iso) {
+    if (!iso) return '';
+    const parts = iso.split('-');
+    return parts[2] ? `${parts[2]}.${parts[1]}.${parts[0]}` : iso;
+  }
+
+  function getStkDaysLeft(iso) {
+    if (!iso) return null;
+    const parts = iso.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return null;
+    const today = new Date();
+    const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    const expiryUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+    if (!Number.isFinite(expiryUtc)) return null;
+    return Math.round((expiryUtc - todayUtc) / 86400000);
+  }
+
+  function getStkAlerts() {
+    return db.cars
+      .map(car => ({ car, days: getStkDaysLeft(car.stk) }))
+      .filter(item => item.days !== null && item.days <= 30)
+      .filter(item => !db.stkAcknowledged || db.stkAcknowledged[item.car.id] !== item.car.stk)
+      .sort((a, b) => a.days - b.days);
+  }
+
+  function acknowledgeStkAlerts() {
+    if (!db.stkAcknowledged) db.stkAcknowledged = {};
+    getStkAlerts().forEach(({ car }) => {
+      db.stkAcknowledged[car.id] = car.stk;
+    });
+    saveDB();
+    renderStkAlerts();
+  }
+
+  function renderStkAlerts() {
+    const wrap = document.getElementById('stkAlertWrap');
+    if (!wrap) return;
+    const alerts = getStkAlerts();
+    if (alerts.length === 0) { wrap.innerHTML = ''; return; }
+    const overdue = alerts.filter(item => item.days < 0);
+    const title = overdue.length ? 'STK vyžaduje okamžitou pozornost' : 'Končí platnost STK';
+    const items = alerts.map(({ car, days }) => {
+      const status = days < 0
+        ? `Překročeno o ${Math.abs(days)} ${Math.abs(days) === 1 ? 'den' : 'dní'}`
+        : days === 0 ? 'Končí dnes' : `Zbývá ${days} ${days === 1 ? 'den' : 'dní'}`;
+      return `<button type="button" class="stk-alert-item" onclick="showDetail('${esc(car.id)}')">
+        <span><strong>${esc(car.spz)}</strong> <span class="muted">• ${esc(car.brand)} ${esc(car.model)}</span></span>
+        <span><b>${formatDate(car.stk)}</b><br><small>${status}</small></span>
+      </button>`;
+    }).join('');
+    wrap.innerHTML = `<div class="stk-alert ${overdue.length ? 'overdue' : ''}">
+      <div class="row-between"><strong>${title}</strong><span class="badge ${overdue.length ? '' : 'badge-open'}">${alerts.length}</span></div>
+      <div class="stk-alert-list">${items}</div>
+      <button type="button" class="stk-ack-button" onclick="acknowledgeStkAlerts()">Beru na vědomí</button>
+    </div>`;
+  }
+
+    function calcRepairStats(items) {
+    let revenue = 0, cost = 0, partProfit = 0, workProfit = 0, overheadProfit = 0;
+    (items || new Array()).forEach(it => {
+      const qty = Number(it.qty || 0), sell = Number(it.price || 0), buy = Number(it.cost || 0);
+      const itemRev = qty * sell, itemCost = qty * buy, itemProf = itemRev - itemCost;
+      revenue += itemRev; cost += itemCost;
+      if (it.type === 'work') workProfit += itemProf;
+      else if (it.type === 'overhead') overheadProfit += itemProf;
+      else partProfit += itemProf;
+    });
+    const profit = revenue - cost;
+    const margin = revenue > 0 ? Math.round((profit / revenue) * 100) : 0;
+    return { revenue, cost, profit, margin, partProfit, workProfit, overheadProfit };
+  }
+  let navStack = new Array();
+
+  function pushNav(fn) {
+    navStack.push(fn);
+  }
+
+  function goBack() {
+    if (navStack.length > 1) {
+      navStack.pop();
+      const prevFn = navStack.pop();
+      if (typeof prevFn === 'function') {
+        prevFn();
+        return;
+      }
+    }
+    goHome();
+  }
+
+  function switchView(viewId, title, showBack, showSearch, headerBtnText, headerBtnFn) {
+        const views = ['viewHome', 'viewList', 'viewOrders', 'viewNewOrderPicker', 'viewMonthly', 'viewExtraIncome', 'viewDetail', 'viewCarForm', 'viewRepairForm', 'viewSettings'];
+    views.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', id !== viewId);
+    });
+    document.getElementById('pageTitle').textContent = title;
+    document.getElementById('btnBack').classList.toggle('hidden', !showBack);
+    document.getElementById('searchWrap').classList.toggle('hidden', !showSearch);
+    const hBtn = document.getElementById('btnHeaderAction');
+    if (headerBtnText) {
+      hBtn.classList.remove('hidden');
+      hBtn.textContent = headerBtnText;
+      hBtn.onclick = headerBtnFn;
+    } else {
+      hBtn.classList.add('hidden');
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function goHome() {
+    navStack = [() => goHome()];
+    currentCarId = null;
+    afterCarSaveCreateOrder = false;
+    const appName = (db.appName || DEFAULT_APP_NAME).trim() || DEFAULT_APP_NAME;
+    switchView('viewHome', appName, false, false, null, null);
+    renderFinanceDashboard();
+    updateMenuBadges();
+    renderStkAlerts();
+  }
+
+  function updateMenuBadges() {
+    let openCnt = 0, unpaidCnt = 0, doneCnt = 0;
+    db.cars.forEach(c => (c.repairs || new Array()).forEach(r => {
+      if (r.status === 'open') openCnt++;
+      else if (r.status === 'unpaid') unpaidCnt++;
+      else doneCnt++;
+    }));
+    document.getElementById('badgeOpenCount').textContent = openCnt;
+    document.getElementById('badgeUnpaidCount').textContent = unpaidCnt;
+    document.getElementById('badgeDoneCount').textContent = doneCnt;
+    document.getElementById('badgeCarsCount').textContent = db.cars.length;
+    const exBadge = document.getElementById('badgeExtraCount');
+    if (exBadge) exBadge.textContent = (db.extraIncomes || new Array()).length;
+  }
+
+  function openCarsView() {
+pushNav(() => openCarsView());
+    switchView('viewList', 'Seznam vozidel', true, true, '+ Vozidlo', () => openCarModal());
+    renderCarList();
+  }
+
+  function openSettings() {
+pushNav(() => openSettings());
+    document.getElementById('sAppName').value = db.appName || DEFAULT_APP_NAME;
+    document.getElementById('sWorkshopCost').value = db.workshopCost || '';
+    document.getElementById('sTheme').value = db.theme === 'night' ? 'night' : 'light';
+    switchView('viewSettings', 'Nastavení', true, false, null, null);
+  }
+
+
+  function saveSettings() {
+    const val = document.getElementById('sAppName').value.trim();
+    db.appName = val || DEFAULT_APP_NAME;
+    db.workshopCost = Math.max(0, Number(document.getElementById('sWorkshopCost').value || 0));
+    db.theme = document.getElementById('sTheme').value === 'night' ? 'night' : 'light';
+    saveDB();
+    applyAppName();
+    applyTheme();
+    goHome();
+  }
+   function renderFinanceDashboard() {
+    const dashEl = document.getElementById('financeDashboard');
+    const curMonth = new Date().toISOString().slice(0, 7);
+    const monthNames = ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
+    const parts = curMonth.split('-');
+    const monthLabel = `${monthNames[Number(parts[1]) - 1]} ${parts[0]}`;
+    let mRev = 0, mCost = 0;
+
+    (db.cars || new Array()).forEach(c => (c.repairs || new Array()).forEach(r => {
+      if ((r.date || '').startsWith(curMonth) && r.status === 'done') {
+        const st = calcRepairStats(r.items || new Array());
+        mRev += st.revenue;
+        mCost += st.cost;
+      }
+    }));
+
+    (db.extraIncomes || new Array()).forEach(ex => {
+      if ((ex.date || '').startsWith(curMonth)) {
+        mRev += Number(ex.amount || 0);
+      }
+    });
+
+    const opCost = Number(db.workshopCost || 0);
+    const netProfit = mRev - mCost - opCost;
+
+    dashEl.innerHTML = `
+      <div class="row-between" style="margin-bottom:8px;">
+        <span style="font-size:12px; font-weight:700; color:#aeaeb2; text-transform:uppercase;">Aktuální měsíc (${monthLabel})</span>
+        <span style="font-size:11px; color:#94a3b8;">Zaplacené zakázky</span>
+      </div>
+      <div class="grid-3">
+        <div><div class="f-label">Tržba</div><div class="f-val">${formatMoney(mRev)} Kč</div></div>
+        <div><div class="f-label">Náklady díly</div><div class="f-val">${formatMoney(mCost)} Kč</div></div>
+        <div><div class="f-label">Provoz dílny</div><div class="f-val" style="color:#fbbf24;">${formatMoney(opCost)} Kč</div></div>
+      </div>
+      <div class="row-between" style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.12);">
+        <span class="f-label" style="font-size:12px;">Čistý zisk (po odečtení provozu)</span>
+        <span class="f-val ${netProfit < 0 ? '' : 'f-profit'}" style="${netProfit < 0 ? 'color:#f87171;' : ''} font-size:18px;">${formatMoney(netProfit)} Kč</span>
+      </div>`;
+  }
+  function openNewOrderPicker() {
+pushNav(() => openNewOrderPicker());
+    document.getElementById('pickerSearch').value = '';
+    switchView('viewNewOrderPicker', 'Nová zakázka', true, false, null, null);
+    renderOrderPickerList();
+  }
+
+  function renderOrderPickerList() {
+    const q = document.getElementById('pickerSearch').value.trim().toLowerCase();
+    const wrap = document.getElementById('pickerCarList');
+    const filtered = db.cars.filter(c => `${c.spz} ${c.brand} ${c.model} ${c.owner}`.toLowerCase().includes(q));
+    if (filtered.length === 0) {
+      wrap.innerHTML = `<div class="muted" style="text-align:center; padding:16px;">Žádné uložené vozidlo. Klikněte na tlačítko výše.</div>`;
+      return;
+    }
+    wrap.innerHTML = filtered.map(c => `
+      <div class="card car-card" style="border:1px solid var(--border); margin-bottom:8px;" onclick="currentCarId='${c.id}'; openRepairModal();">
+        <div class="row-between"><span class="spz">${esc(c.spz)}</span><span class="badge badge-done">+ Zapsat zakázku</span></div>
+        <div style="font-weight:700; margin-top:6px;">${esc(c.brand)} ${esc(c.model)}</div>
+        <div class="muted">${c.owner ? esc(c.owner) : ''}</div>
+      </div>`).join('');
+  }
+
+    function markRepairPaid(carId, repairId, event) {
+    event.stopPropagation();
+    const car = db.cars.find(c => c.id === carId);
+    if (!car) return;
+    const rep = (car.repairs || new Array()).find(r => r.id === repairId);
+    if (!rep) return;
+    rep.status = 'done';
+    saveDB();
+    openOrdersList('unpaid');
+  }
+
+    let currentOrdersFilter = 'open';
+
+  function openOrdersList(statusFilter) {
+pushNav(() => openOrdersList(statusFilter));
+    currentOrdersFilter = statusFilter;
+    const titles = { open: 'Otevřené zakázky', unpaid: 'Nezaplacené zakázky', done: 'Uzavřené zakázky' };
+    switchView('viewOrders', titles[statusFilter] || 'Zakázky', true, false, '+ Zakázka', () => openNewOrderPicker());
+    const searchWrap = document.getElementById('ordersSearchWrap');
+    const searchInput = document.getElementById('ordersSearchInput');
+    if (statusFilter === 'done') {
+      searchWrap.classList.remove('hidden');
+      searchInput.value = '';
+    } else {
+      searchWrap.classList.add('hidden');
+      searchInput.value = '';
+    }
+    renderFilteredOrders();
+  }
+
+  function renderFilteredOrders() {
+    const statusFilter = currentOrdersFilter;
+    const emptyTexts = { open: 'Žádné otevřené zakázky.', unpaid: 'Žádné nezaplacené zakázky.', done: 'Žádné uzavřené zakázky.' };
+    const q = (document.getElementById('ordersSearchInput').value || '').trim().toLowerCase();
+    const wrap = document.getElementById('ordersListWrap');
+    const rows = new Array();
+    db.cars.forEach(c => (c.repairs || new Array()).forEach(r => {
+      if (r.status !== statusFilter) return;
+      if (q) {
+        const hay = `${c.spz} ${c.brand} ${c.model} ${c.owner} ${r.issue} ${r.work}`.toLowerCase();
+        if (!hay.includes(q)) return;
+      }
+      rows.push({ car: c, rep: r });
+    }));
+    rows.sort((a, b) => (b.rep.date || '').localeCompare(a.rep.date || ''));
+    if (rows.length === 0) {
+      wrap.innerHTML = `<div class="empty">${q ? 'Zadané SPZ neodpovídá žádná zakázka.' : (emptyTexts[statusFilter] || 'Žádné zakázky.')}</div>`;
+      return;
+    }
+    wrap.innerHTML = rows.map(({ car, rep }) => {
+      const st = calcRepairStats(rep.items || new Array());
+      const badgeStyle = statusFilter === 'open' ? 'badge-open' : (statusFilter === 'unpaid' ? '' : 'badge-done');
+      const badgeCustom = statusFilter === 'unpaid' ? 'style="background:#fee2e2; color:#dc2626;"' : '';
+      const payBtn = statusFilter === 'unpaid'
+        ? `<button class="btn-primary btn-sm" style="background:#16a34a; width:100%; margin-top:10px;" onclick="markRepairPaid('${car.id}', '${rep.id}', event)">✅ Hotovo / Zaplaceno</button>`
+        : '';
+      return `<div class="card car-card" onclick="currentCarId='${car.id}'; openRepairModal('${rep.id}');">
+        <div class="row-between"><span class="spz">${esc(car.spz)}</span><span class="badge ${badgeStyle}" ${badgeCustom}>${formatDate(rep.date)}</span></div>
+        <div style="font-weight:700; margin-top:6px;">${esc(car.brand)} ${esc(car.model)} • <span class="muted">${formatMoney(rep.km)} km</span></div>
+        <div style="margin-top:4px; font-size:14px;">${esc(rep.issue)}</div>
+        <div class="row-between" style="margin-top:8px; padding-top:6px; border-top:1px solid var(--border); font-size:13px;">
+          <span>Účtováno: <b>${formatMoney(st.revenue)} Kč</b></span><span class="profit-val">Zisk: ${formatMoney(st.profit)} Kč</span>
+        </div>${payBtn}</div>`;
+    }).join('');
+  }
+
+  function toggleMonthDetails(ym) {
+    const box = document.getElementById('month-details-' + ym);
+    const arrow = document.getElementById('month-arrow-' + ym);
+    if (!box) return;
+    const isHidden = box.classList.toggle('hidden');
+    if (arrow) arrow.textContent = isHidden ? '▾' : '▴';
+  }
+
+    function openExtraIncomeView() {
+    pushNav(() => openExtraIncomeView());
+    switchView('viewExtraIncome', 'Prodej dílů / příjem', true, false, null, null);
+    document.getElementById('exName').value = '';
+    document.getElementById('exAmount').value = '';
+    document.getElementById('exDate').value = new Date().toISOString().slice(0, 10);
+    renderExtraIncomeList();
+  }
+
+  function addExtraIncome() {
+    const name = document.getElementById('exName').value.trim();
+    const amount = Number(document.getElementById('exAmount').value || 0);
+    const date = document.getElementById('exDate').value;
+    if (!name || amount <= 0 || !date) {
+      alert('Vyplňte prosím název položky, částku a datum.');
+      return;
+    }
+    if (!db.extraIncomes) db.extraIncomes = new Array();
+    db.extraIncomes.unshift({ id: uid(), name, amount, date });
+    saveDB();
+    document.getElementById('exName').value = '';
+    document.getElementById('exAmount').value = '';
+    renderExtraIncomeList();
+  }
+
+  function deleteExtraIncome(id) {
+    if (!confirm('Opravdu smazat tento příjem?')) return;
+    db.extraIncomes = (db.extraIncomes || new Array()).filter(x => x.id !== id);
+    saveDB();
+    renderExtraIncomeList();
+  }
+
+  function renderExtraIncomeList() {
+    const list = [...(db.extraIncomes || new Array())].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const total = list.reduce((s, x) => s + Number(x.amount || 0), 0);
+    document.getElementById('extraIncomeStats').textContent = `Počet položek: ${list.length} • Celkem: ${formatMoney(total)} Kč`;
+    const wrap = document.getElementById('extraIncomeList');
+    if (list.length === 0) {
+      wrap.innerHTML = `<div class="empty">Zatím nejsou zapsané žádné ostatní příjmy.</div>`;
+      return;
+    }
+    wrap.innerHTML = list.map(ex => `
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <strong style="font-size:16px;">${esc(ex.name)}</strong>
+            <div class="muted" style="margin-top:2px;">${formatDate(ex.date)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="profit-val" style="font-size:16px;">+${formatMoney(ex.amount)} Kč</div>
+            <button class="btn-danger btn-sm" style="margin-top:6px;" onclick="deleteExtraIncome('${ex.id}')">Smazat</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  function openMonthlyOverview() {
+    pushNav(() => openMonthlyOverview());
+    switchView('viewMonthly', 'Přehled po měsících', true, false, null, null);
+    const monthNames = ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
+    const opCost = Number(db.workshopCost || 0);
+    const map = {}; let grandRev = 0, grandCost = 0;
+
+    db.cars.forEach(c => (c.repairs || new Array()).forEach(r => {
+      if (r.status !== 'done') return;
+      const ym = (r.date || '').slice(0, 7); if (!ym) return;
+      if (!map[ym]) map[ym] = { rev: 0, cost: 0, count: 0, orders: new Array() };
+      const st = calcRepairStats(r.items || new Array());
+      map[ym].rev += st.revenue; map[ym].cost += st.cost; map[ym].count += 1;
+      map[ym].orders.push({ isExtra: false, date: r.date, title: `${c.spz} • ${c.brand} ${c.model}`, desc: r.issue, rev: st.revenue, profit: st.profit, carId: c.id, repId: r.id });
+      grandRev += st.revenue; grandCost += st.cost;
+    }));
+
+    (db.extraIncomes || new Array()).forEach(ex => {
+      const ym = (ex.date || '').slice(0, 7); if (!ym) return;
+      if (!map[ym]) map[ym] = { rev: 0, cost: 0, count: 0, orders: new Array() };
+      const amt = Number(ex.amount || 0);
+      map[ym].rev += amt; map[ym].count += 1;
+      map[ym].orders.push({ isExtra: true, date: ex.date, title: 'Prodej dílů / ostatní příjem', desc: ex.name, rev: amt, profit: amt });
+      grandRev += amt;
+    });
+
+    const keys = Object.keys(map).sort((a, b) => b.localeCompare(a));
+    const totalOpCost = keys.length * opCost;
+    const grandNet = grandRev - grandCost - totalOpCost;
+    document.getElementById('monthlySummaryCard').innerHTML = `
+      <div class="f-label">Celkem za celou dobu (vč. provozu ${formatMoney(totalOpCost)} Kč)</div>
+      <div class="grid-3" style="margin-top:6px;">
+        <div><div class="f-label">Tržba</div><div class="f-val">${formatMoney(grandRev)} Kč</div></div>
+        <div><div class="f-label">Náklady celkem</div><div class="f-val">${formatMoney(grandCost + totalOpCost)} Kč</div></div>
+        <div><div class="f-label">Čistý zisk</div><div class="f-val f-profit">${formatMoney(grandNet)} Kč</div></div>
+      </div>`;
+    const rowsEl = document.getElementById('monthlyRowsWrap');
+    if (keys.length === 0) { rowsEl.innerHTML = `<div class="empty">Zatím nejsou žádné zaplacené zakázky ani příjmy.</div>`; return; }
+    rowsEl.innerHTML = keys.map(ym => {
+      const parts = ym.split('-'), d = map[ym];
+      const net = d.rev - d.cost - opCost;
+      d.orders.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const ordersHtml = d.orders.map(item => {
+        const clickAttr = item.isExtra
+          ? `onclick="event.stopPropagation(); openExtraIncomeView();"`
+          : `onclick="event.stopPropagation(); currentCarId='${item.carId}'; openRepairModal('${item.repId}');"`;
+        return `<div ${clickAttr} style="background:rgba(255,255,255,0.65); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-top:6px; cursor:pointer;">
+          <div class="row-between" style="font-size:12px;">
+            <span><b>${esc(item.title)}</b></span>
+            <span class="muted">${formatDate(item.date)}</span>
+          </div>
+          <div style="font-size:13px; margin-top:3px;">${esc(item.desc)}</div>
+          <div class="row-between" style="font-size:12px; margin-top:4px;">
+            <span class="muted">Tržba: <b>${formatMoney(item.rev)} Kč</b></span>
+            <span class="profit-val">Zisk: ${formatMoney(item.profit)} Kč</span>
+          </div>
+        </div>`;
+      }).join('');
+      return `<div class="month-row" style="cursor:pointer;" onclick="toggleMonthDetails('${ym}')">
+        <div class="row-between" style="margin-bottom:6px;">
+          <strong style="font-size:16px;">${monthNames[Number(parts[1]) - 1]} ${parts[0]} <span id="month-arrow-${ym}" style="font-size:13px; color:var(--muted);">▾</span></strong>
+          <span class="muted">Položek: ${d.count} • Provoz: ${formatMoney(opCost)} Kč</span>
+        </div>
+        <div class="grid-3" style="font-size:13px;">
+          <div><span class="muted">Tržba:</span><br><b>${formatMoney(d.rev)} Kč</b></div>
+          <div><span class="muted">Náklady díly:</span><br><b>${formatMoney(d.cost)} Kč</b></div>
+          <div><span class="muted">Čistý zisk:</span><br><span class="profit-val" style="${net < 0 ? 'color:#dc2626;' : ''}">${formatMoney(net)} Kč</span></div>
+        </div>
+        <div id="month-details-${ym}" class="hidden" style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
+          <div class="muted" style="font-size:11px; font-weight:700; text-transform:uppercase;">Položky v tomto měsíci:</div>
+          ${ordersHtml}
+        </div>
+      </div>`;
+    }).join('');
+  }
+  function renderCarList() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const listEl = document.getElementById('carList');
+    const totalRepairs = db.cars.reduce((sum, c) => sum + (c.repairs ? c.repairs.length : 0), 0);
+    document.getElementById('statsBar').textContent = `Vozidel v databázi: ${db.cars.length} • Celkem oprav: ${totalRepairs}`;
+    const filtered = db.cars.filter(c => `${c.spz} ${c.vin} ${c.brand} ${c.model} ${c.engine} ${c.owner} ${c.phone}`.toLowerCase().includes(q));
+    if (filtered.length === 0) { listEl.innerHTML = `<div class="empty">${db.cars.length === 0 ? 'Zatím tu nemáte žádné auto.<br>Klikněte vpravo nahoře na <b>+ Vozidlo</b>.' : 'Žádné vozidlo neodpovídá hledání.'}</div>`; return; }
+    listEl.innerHTML = filtered.map(c => {
+      const repairs = c.repairs || new Array();
+      const last = [...repairs].sort((a,b) => (b.date || '').localeCompare(a.date || ''))[0];
+      const openCount = repairs.filter(r => r.status === 'open').length;
+      const carProfit = repairs.reduce((sum, r) => sum + calcRepairStats(r.items || new Array()).profit, 0);
+      const stkDays = getStkDaysLeft(c.stk);
+      const stkWarning = stkDays !== null && stkDays <= 30
+        ? `<div class="muted" style="margin-top:6px; font-size:12px; color:${stkDays < 0 ? '#ef4444' : '#c77813'};">⚠ STK: ${formatDate(c.stk)} • ${stkDays < 0 ? `po termínu o ${Math.abs(stkDays)} ${Math.abs(stkDays) === 1 ? 'den' : 'dní'}` : stkDays === 0 ? 'končí dnes' : `zbývá ${stkDays} ${stkDays === 1 ? 'den' : 'dní'}`}</div>`
+        : '';
+      return `<div class="card car-card" onclick="showDetail('${c.id}')">
+        <div class="row-between"><span class="spz">${esc(c.spz)}</span><div style="display:flex; align-items:center; gap:6px;">
+          ${carProfit !== 0 ? `<span class="badge badge-done">Zisk: ${formatMoney(carProfit)} Kč</span>` : ''}
+          ${openCount > 0 ? `<span class="badge badge-open">Rozpracováno (${openCount})</span>` : `<span class="muted">Oprav: ${repairs.length}</span>`}
+        </div></div>
+        <div style="font-weight:700; font-size:16px; margin-top:8px;">${esc(c.brand)} ${esc(c.model)} ${c.year ? `(${esc(c.year)})` : ''}</div>
+        <div class="muted" style="margin-top:2px;">${c.engine ? `Motor: ${esc(c.engine)} • ` : ''}${c.owner ? `Majitel: ${esc(c.owner)}` : ''}</div>
+        ${stkWarning}
+        ${last ? `<div class="muted" style="margin-top:6px; font-size:12px;">Poslední servis: ${formatDate(last.date)} (${formatMoney(last.km)} km)</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+  function showDetail(carId, addHistory = true) {
+if (addHistory) pushNav(() => showDetail(carId));
+    currentCarId = carId;
+    const car = db.cars.find(c => c.id === carId);
+    if (!car) return goHome();
+    switchView('viewDetail', car.spz, true, false, 'Upravit', () => openCarModal(car.id));
+    const repairs = [...(car.repairs || new Array())].sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+    const carStats = repairs.reduce((acc, r) => { const s = calcRepairStats(r.items || new Array()); acc.rev += s.revenue; acc.prof += s.profit; return acc; }, { rev: 0, prof: 0 });
+    const stkDays = getStkDaysLeft(car.stk);
+    const stkWarning = stkDays !== null && stkDays <= 30
+      ? `<div class="note-box ${stkDays < 0 ? '' : ''}" style="${stkDays < 0 ? 'background:#fef2f2;border-left-color:#dc2626;' : ''}"><b>⚠ STK:</b> ${formatDate(car.stk)} • ${stkDays < 0 ? `platnost překročena o ${Math.abs(stkDays)} ${Math.abs(stkDays) === 1 ? 'den' : 'dní'}` : stkDays === 0 ? 'platnost končí dnes' : `zbývá ${stkDays} ${stkDays === 1 ? 'den' : 'dní'}`}</div>`
+      : '';
+    document.getElementById('carDetailCard').innerHTML = `
+      <div class="row-between"><span class="spz">${esc(car.spz)}</span><button class="btn-danger btn-sm" onclick="deleteCar('${car.id}')">Smazat auto</button></div>
+      <h2 style="margin-top:10px;">${esc(car.brand)} ${esc(car.model)} ${car.year ? `(${esc(car.year)})` : ''}</h2>
+      <div class="muted" style="line-height:1.6;">
+                ${car.engine || car.fuel ? `<div><b>Motor / Palivo:</b> ${esc(car.engine)} ${car.fuel ? `(${esc(car.fuel)})` : ''}</div>` : ''}
+        ${car.vin ? `<div><b>VIN:</b> <span style="font-family:monospace;">${esc(car.vin)}</span></div>` : ''}
+        ${car.stk ? `<div><b>STK do:</b> ${formatDate(car.stk)}</div>` : ''}
+        ${car.owner ? `<div><b>Majitel:</b> ${esc(car.owner)}</div>` : ''}
+        ${car.phone ? `<div><b>Telefon:</b> <a href="tel:${esc(car.phone)}">${esc(car.phone)}</a></div>` : ''}
+      </div>
+      ${stkWarning}
+      ${repairs.length > 0 ? `<div class="profit-box" style="margin-top:10px;"><div class="row-between"><span>Celková tržba na voze: <b>${formatMoney(carStats.rev)} Kč</b></span><span class="profit-val">Zisk: ${formatMoney(carStats.prof)} Kč</span></div></div>` : ''}
+      ${car.note ? `<div class="note-box"><b>Poznámka k vozu:</b> ${esc(car.note)}</div>` : ''}`;
+    const repEl = document.getElementById('repairList');
+    if (repairs.length === 0) { repEl.innerHTML = `<div class="empty">U tohoto vozidla zatím nejsou zapsané žádné opravy.</div>`; return; }
+    repEl.innerHTML = repairs.map(r => {
+      const st = calcRepairStats(r.items || new Array());
+      const itemsHtml = (r.items && r.items.length) ? `<div style="margin-top:8px; border-top:1px solid var(--border); padding-top:6px; font-size:13px;">${r.items.map(it => {
+        const buy = Number(it.cost || 0), sell = Number(it.price || 0), qty = Number(it.qty || 0);
+        return `<div class="row-between" style="margin-bottom:3px;"><span>${esc(it.name)} (${qty}×)</span><span>${buy > 0 ? `<span class="muted" style="font-size:11px; margin-right:6px;">(nákup ${formatMoney(qty * buy)})</span>` : ''}<strong>${formatMoney(qty * sell)} Kč</strong></span></div>`;
+      }).join('')}</div>` : '';
+      const photosHtml = (r.photos && r.photos.length) ? `<div class="photo-grid" style="margin-top:10px;">${r.photos.map(src => `<div class="photo-item"><img src="${src}" onclick="openLightbox('${src}')" /></div>`).join('')}</div>` : '';
+      return `<div class="card">
+        <div class="row-between"><div><strong>${formatDate(r.date)}</strong> • <span class="muted">${formatMoney(r.km)} km</span></div><span class="badge ${r.status === 'open' ? 'badge-open' : 'badge-done'}">${r.status === 'open' ? 'Rozpracováno' : 'Hotovo'}</span></div>
+        <div style="margin-top:8px;"><b>Závada:</b> ${esc(r.issue)}</div>
+        ${r.work ? `<div style="margin-top:4px;"><b>Práce:</b> ${esc(r.work)}</div>` : ''}${itemsHtml}
+        <div class="profit-box ${st.profit < 0 ? 'loss' : ''}"><div class="row-between"><span>Náklady: <b>${formatMoney(st.cost)} Kč</b></span><span class="profit-val">Čistý zisk: ${formatMoney(st.profit)} Kč (${st.margin} %)</span></div><div class="muted" style="font-size:11px; margin-top:2px;">Díly: ${formatMoney(st.partProfit)} Kč • Práce: ${formatMoney(st.workProfit)} Kč</div></div>
+        ${photosHtml}
+        <div class="row-between" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border);"><strong style="font-size:15px;">Celkem: ${formatMoney(st.revenue)} Kč</strong><div style="display:flex; gap:6px;"><button class="btn-secondary btn-sm" onclick="openRepairModal('${r.id}')">Upravit</button><button class="btn-danger btn-sm" onclick="deleteRepair('${r.id}')">Smazat</button></div></div>
+        ${r.nextNote ? `<div class="note-box"><b>Na příště:</b> ${esc(r.nextNote)}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  function openCarModal(carId = null, createOrderAfter = false) {
+pushNav(() => openCarModal(carId, createOrderAfter));
+    afterCarSaveCreateOrder = createOrderAfter;
+    const car = carId ? db.cars.find(c => c.id === carId) : null;
+    document.getElementById('carFormTitle').textContent = car ? 'Upravit vozidlo' : 'Nové vozidlo';
+    document.getElementById('editCarId').value = car ? car.id : '';
+    document.getElementById('fSpz').value = car ? car.spz : '';
+    document.getElementById('fYear').value = car ? car.year : '';
+    document.getElementById('fBrand').value = car ? car.brand : '';
+    document.getElementById('fModel').value = car ? car.model : '';
+    document.getElementById('fEngine').value = car ? car.engine : '';
+    document.getElementById('fFuel').value = car && car.fuel ? car.fuel : 'Nafta';
+    document.getElementById('fStk').value = car ? car.stk : '';
+    document.getElementById('fVin').value = car ? car.vin : '';
+    document.getElementById('fOwner').value = car ? car.owner : '';
+    document.getElementById('fPhone').value = car ? car.phone : '';
+    document.getElementById('fCarNote').value = car ? car.note : '';
+    switchView('viewCarForm', car ? car.spz : 'Nové vozidlo', true, false, null, null);
+  }
+
+  function cancelCarForm() { goBack(); }
+
+  function saveCar() {
+    const spz = document.getElementById('fSpz').value.trim().toUpperCase();
+    const brand = document.getElementById('fBrand').value.trim();
+    const model = document.getElementById('fModel').value.trim();
+    if (!spz || !brand || !model) { alert('Vyplňte prosím SPZ, značku a model vozidla.'); return; }
+    const editId = document.getElementById('editCarId').value;
+        const data = { spz, year: document.getElementById('fYear').value.trim(), brand, model, engine: document.getElementById('fEngine').value.trim(), fuel: document.getElementById('fFuel').value, stk: document.getElementById('fStk').value.trim(), vin: document.getElementById('fVin').value.trim().toUpperCase(), owner: document.getElementById('fOwner').value.trim(), phone: document.getElementById('fPhone').value.trim(), note: document.getElementById('fCarNote').value.trim() };
+    if (editId) { const idx = db.cars.findIndex(c => c.id === editId); if (idx !== -1) db.cars[idx] = { ...db.cars[idx], ...data }; saveDB(); showDetail(editId); }
+    else { const newCar = { id: uid(), ...data, repairs: new Array() }; db.cars.unshift(newCar); saveDB(); if (afterCarSaveCreateOrder) { currentCarId = newCar.id; openRepairModal(); } else { navStack = [() => goHome(), () => openCarsView(), () => showDetail(newCar.id, false)]; showDetail(newCar.id, false); } }
+  }
+
+  function deleteCar(carId) { if (!confirm('Opravdu smazat toto vozidlo včetně všech jeho oprav?')) return; db.cars = db.cars.filter(c => c.id !== carId); saveDB(); goHome(); }
+
+  function openRepairModal(repairId = null) {
+pushNav(() => openRepairModal(repairId));
+    const car = db.cars.find(c => c.id === currentCarId); if (!car) return;
+    const rep = repairId ? (car.repairs || new Array()).find(r => r.id === repairId) : null;
+    document.getElementById('repairFormTitle').textContent = rep ? 'Upravit opravu' : 'Nová oprava';
+    document.getElementById('editRepairId').value = rep ? rep.id : '';
+    document.getElementById('rDate').value = rep ? rep.date : new Date().toISOString().slice(0, 10);
+    document.getElementById('rKm').value = rep ? rep.km : '';
+    document.getElementById('rStatus').value = rep ? rep.status : 'done';
+    document.getElementById('rIssue').value = rep ? rep.issue : '';
+    document.getElementById('rWork').value = rep ? rep.work : '';
+    document.getElementById('rNextNote').value = rep ? rep.nextNote : '';
+    tempPhotos = rep && Array.isArray(rep.photos) ? [...rep.photos] : new Array();
+    renderTempPhotos();
+    const wrap = document.getElementById('repairItemsWrap'); wrap.innerHTML = '';
+    if (rep && rep.items && rep.items.length) rep.items.forEach(it => addItemRow(it.name, it.type || 'part', it.qty, it.cost ?? '', it.price));
+    else addItemRow('', 'part', 1, '', '');
+    updateTotalPreview();
+    switchView('viewRepairForm', car.spz, true, false, null, null);
+  }
+
+      function onItemTypeChange(sel) {
+    const card = sel.closest('.item-card');
+    const type = sel.value;
+    const nameInput = card.querySelector('.it-name');
+    const autoBadge = card.querySelector('.it-auto-label');
+    const qtyLabel = card.querySelector('.lbl-qty');
+    const priceLabel = card.querySelector('.lbl-price');
+
+    if (type === 'part') {
+      nameInput.classList.remove('hidden');
+      autoBadge.classList.add('hidden');
+      qtyLabel.textContent = 'Ks';
+      priceLabel.textContent = 'Prodej / ks (Kč)';
+    } else {
+      nameInput.classList.add('hidden');
+      autoBadge.classList.remove('hidden');
+      autoBadge.textContent = type === 'work' ? 'Práce' : 'Režie';
+      qtyLabel.textContent = type === 'work' ? 'Hodiny' : 'Ks / paušál';
+      priceLabel.textContent = type === 'work' ? 'Cena / hod (Kč)' : 'Cena (Kč)';
+    }
+    updateTotalPreview();
+  }
+
+  function addItemRow(name = '', type = 'part', qty = 1, cost = '', price = '') {
+    const wrap = document.getElementById('repairItemsWrap'), div = document.createElement('div');
+    div.className = 'item-card';
+    const isPart = type === 'part';
+    const autoTitle = type === 'work' ? 'Práce' : 'Režie';
+    const qtyText = isPart ? 'Ks' : (type === 'work' ? 'Hodiny' : 'Ks / paušál');
+    const priceText = isPart ? 'Prodej / ks (Kč)' : (type === 'work' ? 'Cena / hod (Kč)' : 'Cena (Kč)');
+
+    div.innerHTML = `<div class="item-top"><input class="it-name ${isPart ? '' : 'hidden'}" placeholder="Název dílu" value="${esc(isPart ? name : '')}" /><div class="it-auto-label ${isPart ? 'hidden' : ''}" style="font-weight:700; font-size:15px; padding:7px 10px; background:#e5e7eb; border-radius:8px; color:#1f2937;">${autoTitle}</div><select class="it-type" onchange="onItemTypeChange(this)"><option value="part" ${type === 'part' ? 'selected' : ''}>Díl</option><option value="work" ${type === 'work' ? 'selected' : ''}>Práce</option><option value="overhead" ${type === 'overhead' ? 'selected' : ''}>Režie</option></select><button type="button" class="btn-danger btn-sm" onclick="this.closest('.item-card').remove(); updateTotalPreview();">✕</button></div><div class="item-bottom"><div><span class="mini-label lbl-qty">${qtyText}</span><input class="it-qty" type="number" step="0.5" value="${esc(qty)}" oninput="updateTotalPreview()" /></div><div><span class="mini-label">Nákup (Kč)</span><input class="it-cost" type="number" placeholder="0" value="${esc(cost)}" oninput="updateTotalPreview()" /></div><div><span class="mini-label lbl-price">${priceText}</span><input class="it-price" type="number" placeholder="0" value="${esc(price)}" oninput="updateTotalPreview()" /></div></div>`;
+    wrap.appendChild(div);
+  }
+
+  function collectFormItems() {
+    const items = new Array();
+    document.querySelectorAll('#repairItemsWrap .item-card').forEach(card => {
+      const type = card.querySelector('.it-type').value;
+      const rawName = card.querySelector('.it-name').value.trim();
+      const qty = Number(card.querySelector('.it-qty').value || 0);
+      const cost = Number(card.querySelector('.it-cost').value || 0);
+      const price = Number(card.querySelector('.it-price').value || 0);
+      const finalName = type === 'work' ? 'Práce' : (type === 'overhead' ? 'Režie' : (rawName || 'Díl'));
+      if ((type === 'part' && rawName) || price > 0 || cost > 0) {
+        items.push({ name: finalName, type, qty, cost, price });
+      }
+    });
+    return items;
+  }
+
+  function updateTotalPreview() {
+    const st = calcRepairStats(collectFormItems());
+    document.getElementById('prevRevenue').textContent = formatMoney(st.revenue);
+    document.getElementById('prevCost').textContent = formatMoney(st.cost);
+    document.getElementById('prevProfit').textContent = formatMoney(st.profit);
+    document.getElementById('prevMargin').textContent = st.margin;
+    document.getElementById('prevPartProfit').textContent = `${formatMoney(st.partProfit)} Kč`;
+    document.getElementById('prevWorkProfit').textContent = `${formatMoney(st.workProfit)} Kč`;
+    const ovEl = document.getElementById('prevOverheadProfit');
+    if (ovEl) ovEl.textContent = `${formatMoney(st.overheadProfit)} Kč`;
+    document.getElementById('rCalcPreview').classList.toggle('loss', st.profit < 0);
+  }
+
+  function compressImage(file, maxDim = 900, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) { if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; } else { width = Math.round((width * maxDim) / height); height = maxDim; } }
+          const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject; img.src = e.target.result;
+      };
+      reader.onerror = reject; reader.readAsDataURL(file);
+    });
+  }
+
+  async function handlePhotoUpload(event) {
+    const list = event.target.files ? Array.from(event.target.files) : new Array();
+    for (const file of list) {
+      if (tempPhotos.length >= 6) { alert('K jedné opravě lze přidat maximálně 6 fotek.'); break; }
+      try { tempPhotos.push(await compressImage(file)); } catch (err) { console.error(err); }
+    }
+    event.target.value = ''; renderTempPhotos();
+  }
+
+  function removeTempPhoto(idx) { tempPhotos.splice(idx, 1); renderTempPhotos(); }
+  function renderTempPhotos() { document.getElementById('rPhotoPreview').innerHTML = tempPhotos.map((src, idx) => `<div class="photo-item"><img src="${src}" onclick="openLightbox('${src}')" /><button type="button" class="photo-del" onclick="removeTempPhoto(${idx})">✕</button></div>`).join(''); }
+  function openLightbox(src) { document.getElementById('lightboxImg').src = src; document.getElementById('photoLightbox').classList.remove('hidden'); }
+  function closeLightbox() { document.getElementById('photoLightbox').classList.add('hidden'); document.getElementById('lightboxImg').src = ''; }
+
+  function saveRepair() {
+    const car = db.cars.find(c => c.id === currentCarId); if (!car) return;
+    const date = document.getElementById('rDate').value, km = document.getElementById('rKm').value.trim(), issue = document.getElementById('rIssue').value.trim();
+    if (!date || !km || !issue) { alert('Vyplňte prosím datum, stav tachometru a popis závady.'); return; }
+    const repData = { date, km: Number(km), status: document.getElementById('rStatus').value, issue, work: document.getElementById('rWork').value.trim(), nextNote: document.getElementById('rNextNote').value.trim(), items: collectFormItems(), photos: [...tempPhotos] };
+    if (!car.repairs) car.repairs = new Array();
+    const editId = document.getElementById('editRepairId').value;
+    if (editId) { const idx = car.repairs.findIndex(r => r.id === editId); if (idx !== -1) car.repairs[idx] = { ...car.repairs[idx], ...repData }; }
+    else car.repairs.unshift({ id: uid(), ...repData });
+    saveDB(); goBack();
+  }
+
+  function deleteRepair(repairId) { if (!confirm('Opravdu smazat tento záznam opravy?')) return; const car = db.cars.find(c => c.id === currentCarId); if (!car || !car.repairs) return; car.repairs = car.repairs.filter(r => r.id !== repairId); saveDB(); showDetail(car.id); }
+
+  function exportBackup() {
+    const slug = (db.appName || DEFAULT_APP_NAME).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dilna-databaze';
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = `${slug}-zaloha-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url);
+  }
+  function importBackup(event) {
+    const file = event.target.files ? event.target.files.item(0) : null;
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || !Array.isArray(parsed.cars)) throw new Error('Neplatný formát');
+        if (confirm(`Obnovit zálohu (${parsed.cars.length} vozidel)? Současná data budou nahrazena.`)) {
+          db = {
+            appName: parsed.appName || db.appName || DEFAULT_APP_NAME,
+            workshopCost: Number(parsed.workshopCost || db.workshopCost || 0),
+            theme: parsed.theme === 'light' ? 'light' : 'night',
+            stkAcknowledged: parsed.stkAcknowledged && typeof parsed.stkAcknowledged === 'object' ? parsed.stkAcknowledged : {},
+            cars: parsed.cars,
+            extraIncomes: Array.isArray(parsed.extraIncomes) ? parsed.extraIncomes : new Array()
+          };
+          saveDB();
+          applyAppName();
+          applyTheme();
+          goHome();
+          alert('Záloha byla úspěšně obnovena.');
+        }
+      } catch (err) {
+        alert('Soubor zálohy je poškozený nebo má nesprávný formát.');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+  function initOfflineCache() {
+    const statusEl = document.getElementById('offlineStatus');
+    const updateNetStatus = () => { statusEl.textContent = navigator.onLine ? '● Online (Offline ready)' : '● Offline režim'; statusEl.style.color = navigator.onLine ? '#28a745' : '#ff9500'; };
+    window.addEventListener('online', updateNetStatus); window.addEventListener('offline', updateNetStatus); updateNetStatus();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      const swCode = `const CACHE='dilna-databaze-v9';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./'])));self.skipWaiting();});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{const cp=r.clone();caches.open(CACHE).then(ca=>ca.put(e.request,cp));return r;})));});`;
+      navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }))).catch(() => {});
+    }
+  }
+
+  initOfflineCache();
+  if (new URLSearchParams(location.search).get('preview') === 'iphone') {
+    document.body.classList.add('phone-preview');
+  }
+  applyAppName();
+  applyTheme();
+  goHome();
+  initIntroAnimation();
+  function applyPartsPattern() {
+    const c = document.createElement('canvas');
+    c.width = 160; c.height = 160;
+    const g = c.getContext('2d');
+    const theme = document.documentElement.getAttribute('data-theme') || 'night';
+    g.strokeStyle = theme === 'light' ? 'rgba(75, 80, 92, 0.16)' : 'rgba(190, 205, 224, 0.08)';
+    g.lineWidth = 1.6;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+
+    g.beginPath(); g.arc(40, 42, 16, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(40, 42, 6, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(40, 42, 20, -1.1, 0.2); g.stroke();
+    g.beginPath(); g.arc(40, 42, 13, -1.1, 0.2); g.stroke();
+
+    g.strokeRect(108, 22, 22, 17);
+    g.beginPath(); g.moveTo(108, 27); g.lineTo(130, 27); g.moveTo(108, 32); g.lineTo(130, 32);
+    g.moveTo(119, 39); g.lineTo(119, 53); g.stroke();
+    g.beginPath(); g.arc(119, 57, 3.5, 0, Math.PI * 2); g.stroke();
+
+    g.strokeRect(35, 102, 10, 10);
+    g.strokeRect(32, 112, 16, 11);
+    g.strokeRect(36, 123, 8, 7);
+    g.beginPath(); g.moveTo(40, 97); g.lineTo(40, 102); g.moveTo(37, 130); g.lineTo(37, 134); g.lineTo(43, 134); g.stroke();
+
+    g.beginPath(); g.moveTo(119, 96); g.lineTo(119, 126);
+    g.moveTo(113, 102); g.lineTo(125, 106); g.lineTo(113, 110); g.lineTo(125, 114); g.lineTo(113, 118); g.lineTo(125, 122); g.stroke();
+    g.strokeRect(115, 126, 8, 10);
+    const gradients = theme === 'light'
+      ? 'radial-gradient(circle at 10% 8%,rgba(59,130,246,.14),transparent 28%),radial-gradient(circle at 92% 18%,rgba(14,165,233,.10),transparent 24%),linear-gradient(145deg,#f8fafc 0%,#eef3f8 52%,#e7edf5 100%)'
+      : 'radial-gradient(circle at 10% 8%,rgba(59,130,246,.12),transparent 28%),radial-gradient(circle at 92% 18%,rgba(56,189,248,.07),transparent 24%),linear-gradient(145deg,#252b34 0%,#1b2028 52%,#171b22 100%)';
+    document.body.style.backgroundImage = 'url(' + c.toDataURL('image/png') + '),' + gradients;
+    document.body.style.backgroundSize = '160px 160px,cover,cover,cover';
+    document.body.style.backgroundPosition = '0 0,0 0,0 0,0 0';
+    document.body.style.backgroundRepeat = 'repeat,no-repeat,no-repeat,no-repeat';
+  }
+  (function(){
+    const c = document.createElement('canvas'); c.width = 180; c.height = 180;
+    const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 180, 180);
+    gr.addColorStop(0, '#007aff'); gr.addColorStop(1, '#004fc4');
+    g.fillStyle = gr; g.fillRect(0, 0, 180, 180);
+
+    g.save();
+    g.translate(90, 90);
+    g.rotate(-Math.PI / 4);
+    g.fillStyle = '#ffffff';
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 3;
+    g.lineJoin = 'round';
+
+    g.beginPath();
+    g.roundRect(-8, -36, 16, 72, 4);
+    g.fill();
+
+    g.beginPath();
+    g.arc(0, -44, 21, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#0062e0';
+    g.beginPath();
+    g.roundRect(-8.5, -67, 17, 25, 4);
+    g.fill();
+
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(0, 44, 18, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#0055cc';
+    g.beginPath();
+    g.arc(0, 44, 8, 0, Math.PI * 2);
+    g.fill();
+
+    g.restore();
+    document.getElementById('appTouchIcon').href = c.toDataURL('image/png');
+  })();
+
+</script>
+</body>
+</html>
+
